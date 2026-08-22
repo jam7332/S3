@@ -1,0 +1,106 @@
+# Description of what this change includes
+# Revision number
+# Date
+
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: >
+  AWS CloudFormation template that creates a VPC named VPC-jamcap7332
+  across three Availability Zones in the US-West-2 (Oregon) Region.
+
+# ============================================================
+# Parameters
+# ============================================================
+Parameters:
+  VpcCidr:
+    Type: String
+    Default: 10.0.0.0/16
+    Description: CIDR block for the VPC.
+
+# ============================================================
+# Resources
+# ============================================================
+Resources:
+
+  # ----------------------------------------------------------
+  # VPC
+  # ----------------------------------------------------------
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: VPC-jamcap7332
+
+  # ----------------------------------------------------------
+  # Subnet in Availability Zone 1
+  # ----------------------------------------------------------
+  Subnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      AvailabilityZone: !Select
+        - 0
+        - !GetAZs us-west-2
+      CidrBlock: 10.0.1.0/24
+      Tags:
+        - Key: Name
+          Value: VPC-jamcap7332-Subnet-1
+
+  # ----------------------------------------------------------
+  # Subnet in Availability Zone 2
+  # ----------------------------------------------------------
+  Subnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      AvailabilityZone: !Select
+        - 1
+        - !GetAZs us-west-2
+      CidrBlock: 10.0.2.0/24
+      Tags:
+        - Key: Name
+          Value: VPC-jamcap7332-Subnet-2
+
+  # ----------------------------------------------------------
+  # Subnet in Availability Zone 3
+  # ----------------------------------------------------------
+  Subnet3:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      AvailabilityZone: !Select
+        - 2
+        - !GetAZs us-west-2
+      CidrBlock: 10.0.3.0/24
+      Tags:
+        - Key: Name
+          Value: VPC-jamcap7332-Subnet-3
+
+# ============================================================
+# Outputs
+# ============================================================
+Outputs:
+
+  VPCId:
+    Description: ID of the VPC
+    Value: !Ref VPC
+
+  VPCName:
+    Description: Name of the VPC
+    Value: VPC-jamcap7332
+
+  AvailabilityZone1:
+    Description: First Availability Zone
+    Value: !GetAtt Subnet1.AvailabilityZone
+
+  AvailabilityZone2:
+    Description: Second Availability Zone
+    Value: !GetAtt Subnet2.AvailabilityZone
+
+  AvailabilityZone3:
+    Description: Third Availability Zone
+    Value: !GetAtt Subnet3.AvailabilityZone
